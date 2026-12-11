@@ -1,0 +1,21 @@
+include::{mod-loc}shared/all-attributes.adoc[]
+
+[id="upgrading-to-3-5_{context}"]
+= Upgrading to {registry} 3.5
+
+:_mod-docs-content-type: ASSEMBLY
+
+Review these behavior changes before upgrading to {registry} 3.5.
+
+== Console plugin connection to the Registry service
+
+The operator now includes the URL scheme in the console plugin's `REGISTRY_API_URL`.
+It uses HTTP on port 8080 without application TLS, and HTTPS on port 443 when
+`spec.app.tls` is configured, including when insecure requests are also enabled.
+HTTPS connections still require the Registry certificate to be trusted by the
+console backend's Java HTTP client.
+See https://github.com/Apicurio/apicurio-registry/issues/11375[issue #11375].
+
+[role="_additional-resources"]
+.Additional resources
+* xref:getting-started/assembly-versioning-support-policy.adoc[]
