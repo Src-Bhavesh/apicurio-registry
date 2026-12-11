@@ -32,7 +32,7 @@ name: Verify
 
 on:
   push:
-    branches: [main, '3.4.x', '3.3.x']
+    branches: [main, '3.4.x', '3.3.x', 'codex/ci-agent-yaml-verification', 'codex/ci-console-url-verification']
   # No labeled/unlabeled: a label change never alters the SHA, and a run it
   # started cancelled the in-flight suite (the push run for that SHA) and then
   # skipped everything, leaving a failed Verification Gate as the most recent
@@ -526,7 +526,7 @@ jobs:
     if: needs.decide.outputs.run-operator == 'true'
     uses: ./.github/workflows/operator.yaml
     with:
-      publish: ${{ github.event_name == 'push' }}
+      publish: ${{ github.repository_owner == 'Apicurio' && github.event_name == 'push' }}
     secrets: inherit
 
   # ============================================================================
