@@ -24,7 +24,7 @@ jobs:
   agent-quickstart:
     name: AI Agent Registry Quickstart
     runs-on: ubuntu-latest
-    if: github.repository_owner == 'Apicurio'
+    if: (github.repository_owner == 'Apicurio' || (github.repository_owner == 'Src-Bhavesh' && startsWith(github.ref, 'refs/heads/codex/ci-')))
     timeout-minutes: 15
     env:
       COMPOSE_FILE: distro/docker-compose/ai-agent-registry/docker-compose.yml

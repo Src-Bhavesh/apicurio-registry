@@ -10,7 +10,7 @@ jobs:
     name: Build Console Plugin
     runs-on: ubuntu-latest
     timeout-minutes: 15  # longest green run, week to 2026-10-01: 2 min
-    if: github.repository_owner == 'Apicurio' && !contains(github.event.*.labels.*.name, 'DO NOT MERGE')
+    if: (github.repository_owner == 'Apicurio' || (github.repository_owner == 'Src-Bhavesh' && startsWith(github.ref, 'refs/heads/codex/ci-'))) && !contains(github.event.*.labels.*.name, 'DO NOT MERGE')
 
     steps:
       - name: Checkout

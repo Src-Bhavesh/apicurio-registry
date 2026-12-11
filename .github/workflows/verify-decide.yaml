@@ -52,7 +52,7 @@ jobs:
     name: Decide
     runs-on: ubuntu-latest
     timeout-minutes: 10  # longest green run, week to 2026-10-01: 0 min
-    if: github.repository_owner == 'Apicurio'
+    if: github.repository_owner == 'Apicurio' || (github.repository_owner == 'Src-Bhavesh' && startsWith(github.ref, 'refs/heads/codex/ci-'))
     outputs:
       lifecycle-ready: ${{ steps.decide.outputs.lifecycle-ready }}
       run-build: ${{ steps.decide.outputs.run-build }}
@@ -288,6 +288,13 @@ jobs:
           # every push: it compares against the previous commit, and a push
           # that changes no docs has nothing to compare.
           decide run-docs            "$run_tests" "$DOCS" "$CI"
+
+          # These fork branches verify the full matrix before an upstream PR.
+          if [ "$GITHUB_REPOSITORY" = "Src-Bhavesh/apicurio-registry" ] && [[ "$GITHUB_REF" == refs/heads/codex/ci-* ]]; then
+            for check in run-cli run-ard-conformance run-agent-quickstart; do
+              echo "$check=true" >> "$GITHUB_OUTPUT"
+            done
+          fi
 
           # Scalpel (affected-module detection) can be disabled via PR label.
           # A push to main has no PR and no base branch to diff against, so

@@ -39,7 +39,7 @@ jobs:
   ard-conformance:
     name: ARD Conformance (spec v0.91)
     runs-on: ubuntu-latest
-    if: github.repository_owner == 'Apicurio'
+    if: (github.repository_owner == 'Apicurio' || (github.repository_owner == 'Src-Bhavesh' && startsWith(github.ref, 'refs/heads/codex/ci-')))
     timeout-minutes: 15
     steps:
       - name: Checkout Code
