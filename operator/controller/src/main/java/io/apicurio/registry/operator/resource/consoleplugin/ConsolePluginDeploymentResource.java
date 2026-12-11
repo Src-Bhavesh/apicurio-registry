@@ -1,6 +1,8 @@
 package io.apicurio.registry.operator.resource.consoleplugin;
 
 import io.apicurio.registry.operator.api.v1.ApicurioRegistry3;
+import io.apicurio.registry.operator.api.v1.ApicurioRegistry3Spec;
+import io.apicurio.registry.operator.api.v1.spec.AppSpec;
 import io.fabric8.kubernetes.api.model.EnvVar;
 import io.fabric8.kubernetes.api.model.EnvVarBuilder;
 import io.fabric8.kubernetes.api.model.apps.Deployment;
@@ -11,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.LinkedHashMap;
+import java.util.Optional;
 
 import static io.apicurio.registry.operator.api.v1.ContainerNames.CONSOLE_PLUGIN_CONTAINER_NAME;
 import static io.apicurio.registry.operator.resource.ResourceFactory.COMPONENT_APP;
@@ -36,8 +39,13 @@ public class ConsolePluginDeploymentResource
 
         var envVars = new LinkedHashMap<String, EnvVar>();
 
-        var registryApiUrl = primary.getMetadata().getName() + "-" + COMPONENT_APP + "-" + RESOURCE_TYPE_SERVICE
-                + "." + primary.getMetadata().getNamespace() + ".svc:8080";
+        var tlsEnabled = Optional.ofNullable(primary.getSpec())
+                .map(ApicurioRegistry3Spec::getApp)
+                .map(AppSpec::getTls)
+                .isPresent();
+        var registryApiUrl = (tlsEnabled ? "https://" : "http://")
+                + primary.getMetadata().getName() + "-" + COMPONENT_APP + "-" + RESOURCE_TYPE_SERVICE
+                + "." + primary.getMetadata().getNamespace() + (tlsEnabled ? ".svc:443" : ".svc:8080");
         addEnvVar(envVars,
                 new EnvVarBuilder().withName("REGISTRY_API_URL").withValue(registryApiUrl).build());
         addEnvVar(envVars,
